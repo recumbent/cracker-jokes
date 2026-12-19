@@ -1,0 +1,15 @@
+{
+  "name": "Cracker Jokes",
+  "short_name": "Crackers",
+  "start_url": "/jokes",
+  "display": "standalone",
+  "background_color": "#f7f3ea",
+  "theme_color": "#0f2a1d",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

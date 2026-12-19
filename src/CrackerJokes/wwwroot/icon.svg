@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Christmas cracker">
+  <rect width="64" height="64" rx="12" fill="#0f5132"/>
+  <path d="M14 26 L6 20 v24 l8-6 z" fill="#9b1c2e"/>
+  <path d="M50 26 L58 20 v24 l-8-6 z" fill="#9b1c2e"/>
+  <rect x="14" y="22" width="36" height="20" rx="4" fill="#f7f3ea"/>
+  <rect x="24" y="22" width="3" height="20" fill="#9b1c2e"/>
+  <rect x="37" y="22" width="3" height="20" fill="#9b1c2e"/>
+</svg>

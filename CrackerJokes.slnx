@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/CrackerJokes/CrackerJokes.fsproj" />
+  <Project Path="tests/CrackerJokes.Tests/CrackerJokes.Tests.fsproj" />
+  <Project Path="infra/infra.fsproj" />
+</Solution>
