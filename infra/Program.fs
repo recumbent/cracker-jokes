@@ -24,6 +24,11 @@ let private containerPort = 8080
 /// The path the ALB health check, the pod probes and the app all agree on across this estate.
 let private healthPath = "/alive"
 
+/// Pre-existing GHCR credentials in the production namespace, created outside this program - which
+/// is the reason this deploys there rather than into a namespace of its own. Secrets do not cross
+/// namespaces, so a new namespace would need its own copy before the pod could pull anything.
+let private pullSecretName = "ghcr-dockerconfig"
+
 /// Identifies the pods. This is the one thing that cannot be changed later - spec.selector is
 /// immutable once the Deployment exists - so it stays minimal.
 let private appLabel = inputMap [ ("app", input appName) ]
@@ -38,13 +43,6 @@ let private commonLabels =
 /// Everything goes through here, so nothing is created unlabelled or outside the namespace.
 let private objectMeta (namespaceName: Input<string>) name =
     new ObjectMetaArgs(Name = input name, Namespace = namespaceName, Labels = inputMap commonLabels)
-
-let private createNamespace (name: string) =
-    // Not objectMeta: a namespace is not itself in a namespace.
-    new Namespace(
-        $"namespace-{name}",
-        new NamespaceArgs(Metadata = new ObjectMetaArgs(Name = input name, Labels = inputMap commonLabels))
-    )
 
 let private httpProbe (path: string) periodSeconds initialDelaySeconds =
     new ProbeArgs(
@@ -90,7 +88,11 @@ let private crackerJokesDeployment namespaceName (revision: string) options =
                     // ReplicaSet, which then pulls the new image.
                     Annotations = inputMap [ ("cracker-jokes/revision", input revision) ]
                 ),
-            Spec = new PodSpecArgs(Containers = inputList [ input container ])
+            Spec =
+                new PodSpecArgs(
+                    Containers = inputList [ input container ],
+                    ImagePullSecrets = inputList [ input (new LocalObjectReferenceArgs(Name = input pullSecretName)) ]
+                )
         )
 
     let spec =
@@ -193,7 +195,7 @@ let infra () =
 
     let namespaceName, hostName =
         match stackName with
-        | "prod" -> ("christmas", "christmas.footy-admin.click")
+        | "prod" -> ("production", "christmas.footy-admin.click")
         | _ -> failwith $"Unknown stack name: {stackName}"
 
     let config = Config()
@@ -203,11 +205,9 @@ let infra () =
     let revision =
         config.Get("revision") |> Option.ofObj |> Option.defaultValue "manual"
 
-    let ns = createNamespace namespaceName
-
-    // The only thing holding resource ordering together: the namespace must exist first.
-    let options =
-        CustomResourceOptions(DependsOn = inputList [ input (ns :> Resource) ])
+    // The production namespace already exists and is not ours to manage, so nothing is created for
+    // it and there is no ordering edge to add here.
+    let options = CustomResourceOptions()
 
     let deployment = crackerJokesDeployment namespaceName revision options
     let service = crackerJokesService namespaceName options
