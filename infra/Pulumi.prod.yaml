@@ -1,3 +1,1 @@
-# No secrets: the app reads committed content and talks to nothing. The only value CI supplies
-# is the revision, passed on the command line so it is never committed here.
-config: {}
+encryptionsalt: v1:iQJPE276DTc=:v1:OkL7T31G8vFbNaLF:oRzC1XVBxhr6rLxbl3unDd206OR9pg==

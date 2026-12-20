@@ -57,6 +57,8 @@ It deploys into the existing **`production`** namespace rather than one of its o
 
 The ingress joins the existing shared ALB via `group.name: production-secure`, so no load balancer is provisioned for this. TLS is an ACM certificate ARN on an annotation, not a TLS secret — that is how every ALB ingress in this estate works. The host is deliberately **open**: no OIDC annotations, because several phones at a table cannot each complete a Google sign-in.
 
+**DNS is automatic and needs nothing here.** An `external-dns` v0.10.2 controller runs in the cluster's `default` namespace with `--source=ingress` and no domain or annotation filter, so it creates the Route 53 alias for `christmas.footy-admin.click` from the ingress's `spec.rules[].host`, alongside a TXT ownership record. Note that none of the Pulumi repos reference external-dns, so grepping the code suggests DNS is manual - it isn't. Its default `sync` policy also means the record is removed if the ingress is deleted.
+
 ## Conventions
 
 F# compile order is significant and set explicitly in each `.fsproj`: `Deck.fs` → `Content.fs` → `Views.fs` → `Program.fs`, with `Deck` depending on nothing.
